@@ -46,6 +46,28 @@ app.get("/heavy-task", (req, res) => {
   }, delay);
 });
 
+app.get("/fetch-proxy", async (req, res) => {
+  try {
+    const response = await fetch("https://pokeapi.co/api/v2/pokemon/numel");
+    if (!response.ok) throw new Error("Failed to fetch from PokeAPI");
+    const data = await response.json();
+
+    const transformedData = {
+      pokemon_name: data.name.charAt(0).toUpperCase() + data.name.slice(1),
+      stats: {
+        height_cm: data.height * 10,
+        weight_kg: data.weight / 10,
+      },
+      skills: data.abilities.map((a) => a.ability.name),
+    };
+
+    res.set("X-Powered-By-Student-ID", "6633159421");
+    res.json(transformedData);
+  } catch (err) {
+    res.status(500).json({ status: "error", message: err.message });
+  }
+});
+
 app.get("/stream-file/:filename", checkUserAgent, (req, res) => {
   const filePath = path.join(__dirname, "vault", req.params.filename);
 

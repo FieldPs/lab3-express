@@ -1,7 +1,14 @@
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
-import rateLimit from "./rateLimitMiddleware.js";
+
+import { rateLimit, checkUserAgent } from "./middleware.js";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 8080;
@@ -33,10 +40,21 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/heavy-task", (req, res) => {
-  const delay = Math.floor(Math.random() * 4000) + 3000; // 3000 - 7000 ms
+  const delay = Math.floor(Math.random() * 4000) + 1000; // 1000 - 5000 ms
   setTimeout(() => {
     res.json({ status: "ok", message: `Heavy task completed in ${delay}ms` });
   }, delay);
+});
+
+app.get("/stream-file/:filename", checkUserAgent, (req, res) => {
+  const filePath = path.join(__dirname, "vault", req.params.filename);
+
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ status: "error", message: "File not found" });
+  }
+
+  const readStream = fs.createReadStream(filePath);
+  readStream.pipe(res);
 });
 
 app.listen(PORT, () => {

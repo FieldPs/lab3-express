@@ -10,12 +10,11 @@ app.use(morgan("dev"));
 app.use(express.json());
 
 app.get("/scan", (req, res) => {
-  const { token } = req.query;
-
+  const token = req.query.token;
   if (token === "admin") {
     res.json({ status: "authorized", clearance: "high" });
   } else {
-    res.json({ status: "unauthorized" });
+    res.status(401).json({ status: "unauthorized" });
   }
 });
 

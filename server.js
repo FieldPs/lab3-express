@@ -33,7 +33,7 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/heavy-task", (req, res) => {
-  const delay = Math.floor(Math.random() * 4000) + 1000; // 1000 - 5000 ms
+  const delay = Math.floor(Math.random() * 4000) + 3000; // 3000 - 7000 ms
   setTimeout(() => {
     res.json({ status: "ok", message: `Heavy task completed in ${delay}ms` });
   }, delay);

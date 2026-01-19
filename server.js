@@ -1,6 +1,7 @@
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
+import rateLimit from "./rateLimitMiddleware.js";
 
 const app = express();
 const PORT = 8080;
@@ -8,6 +9,7 @@ const PORT = 8080;
 app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
+app.use(rateLimit);
 
 app.get("/scan", (req, res) => {
   const token = req.query.token;
@@ -28,6 +30,13 @@ app.get("/health", (req, res) => {
     memory: memoryInMB + " MB",
     timestamp: new Date(),
   });
+});
+
+app.get("/heavy-task", (req, res) => {
+  const delay = Math.floor(Math.random() * 4000) + 1000; // 1000 - 5000 ms
+  setTimeout(() => {
+    res.json({ status: "ok", message: `Heavy task completed in ${delay}ms` });
+  }, delay);
 });
 
 app.listen(PORT, () => {

@@ -18,6 +18,18 @@ app.get("/scan", (req, res) => {
   }
 });
 
+app.get("/health", (req, res) => {
+  const memoryUsage = process.memoryUsage();
+  const memoryInMB = Math.round((memoryUsage.rss / 1024 / 1024).toFixed(2));
+
+  res.json({
+    status: "ok",
+    uptime: process.uptime(),
+    memory: memoryInMB + " MB",
+    timestamp: new Date(),
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
